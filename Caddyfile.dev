@@ -1,0 +1,24 @@
+protemplates.local {
+    # development domain with internal TLS
+    tls internal
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;"
+        -Server
+    }
+
+    # API endpoint proxy
+    handle_path /api/* {
+        reverse_proxy backend:4000
+    }
+
+    # Frontend proxy
+    handle /* {
+        reverse_proxy frontend:3000
+    }
+}
